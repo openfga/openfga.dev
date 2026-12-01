@@ -445,6 +445,11 @@
       "permanent": false
     },
     {
+      "source": "/getting-started/setup-openfga",
+      "destination": "/getting-started/setup-openfga/overview",
+      "permanent": false
+    },
+    {
       "source": "/industries",
       "destination": "/industries/overview",
       "permanent": false
