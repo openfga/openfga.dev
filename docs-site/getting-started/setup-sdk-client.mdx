@@ -394,3 +394,144 @@ If you want to use shared key authentication, you need to generate a random stri
     ```
   </Tab>
 </Tabs>
+
+## Configuring retries
+
+The SDKs automatically retry a request that fails with:
+
+- a `429 Too Many Requests` response
+- a `5xx` response, except `501 Not Implemented`
+- a network error, such as a dropped connection
+
+By default, the SDKs retry a request up to 3 times. Before each retry, they wait:
+
+- for the delay set by the response's [`Retry-After`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After) header, if it has a valid one
+- otherwise, for an exponential backoff with random jitter, which is based on a minimum wait time of 100 milliseconds by default, roughly doubles with each retry, and is capped at 120 seconds
+
+The `Retry-After` header can contain a number of seconds, such as `Retry-After: 30`, or an HTTP date. The SDKs ignore a value that they can't parse, that is in the past, or that is more than 30 minutes away, and use the exponential backoff instead. The .NET SDK waits at most 120 seconds, even if `Retry-After` sets a longer delay.
+
+If the request still fails after the last retry, the SDK fails with the error from the last attempt.
+
+<Note>
+Write requests are retried too. If OpenFGA applied a write but the response didn't reach your application, for example because the connection dropped, the retry fails because the tuples it writes already exist, or the tuples it deletes no longer exist. To let such a retry succeed, set [`on_duplicate: "ignore"` and `on_missing: "ignore"`](/getting-started/update-tuples#05-ignoring-duplicate-or-missing-tuples) on the write request.
+</Note>
+
+### Customizing retries
+
+You can change the maximum number of retries, up to 15, and the minimum wait time that the exponential backoff is based on.
+
+<Tabs>
+  <Tab title="Node.js">
+    ```javascript
+    const { OpenFgaClient } = require('@openfga/sdk'); // OR import { OpenFgaClient } from '@openfga/sdk';
+    const openFga = new OpenFgaClient({
+      apiUrl: process.env.FGA_API_URL, // required, e.g. https://api.fga.example
+      storeId: process.env.FGA_STORE_ID,
+      authorizationModelId: process.env.FGA_MODEL_ID, // Optional, can be overridden per request
+      retryParams: {
+        maxRetry: 5, // retry up to 5 times; defaults to 3, can be at most 15
+        minWaitInMs: 250, // minimum wait time for the exponential backoff; defaults to 100
+      },
+    });
+    ```
+  </Tab>
+
+  <Tab title="Go">
+    ```go
+    import (
+        "os"
+        openfga "github.com/openfga/go-sdk"
+        . "github.com/openfga/go-sdk/client"
+    )
+    func main() {
+        fgaClient, err := NewSdkClient(&ClientConfiguration{
+            ApiUrl:               os.Getenv("FGA_API_URL"), // required, e.g. https://api.fga.example
+            StoreId:              os.Getenv("FGA_STORE_ID"), // optional, not needed for CreateStore and ListStores, required before calling for all other methods
+            AuthorizationModelId: os.Getenv("FGA_MODEL_ID"),  // Optional, can be overridden per request
+            RetryParams: &openfga.RetryParams{
+                MaxRetry:    5,   // retry up to 5 times; defaults to 3, can be at most 15
+                MinWaitInMs: 250, // minimum wait time for the exponential backoff; must be greater than 0 when RetryParams is set
+            },
+        })
+        if err != nil {
+            // .. Handle error
+        }
+    }
+    ```
+  </Tab>
+
+  <Tab title=".NET">
+    ```csharp
+    using OpenFga.Sdk.Client;
+    using Environment = System.Environment;
+    namespace ExampleApp;
+    class MyProgram {
+        static async Task Main() {
+            var configuration = new ClientConfiguration() {
+                ApiUrl = Environment.GetEnvironmentVariable("FGA_API_URL") ?? "http://localhost:8080", // required, e.g. https://api.fga.example
+                StoreId = Environment.GetEnvironmentVariable("FGA_STORE_ID"), // optional, not needed for CreateStore and ListStores, required before calling for all other methods
+                AuthorizationModelId = Environment.GetEnvironmentVariable("FGA_MODEL_ID"), // optional, can be overridden per request
+                MaxRetry = 5, // retry up to 5 times; defaults to 3, can be at most 15
+                MinWaitInMs = 250, // minimum wait time for the exponential backoff; defaults to 100
+            };
+            var fgaClient = new OpenFgaClient(configuration);
+        }
+    }
+    ```
+  </Tab>
+
+  <Tab title="Python">
+    ```python
+    import asyncio
+    import os
+    import openfga_sdk
+    from openfga_sdk.client import OpenFgaClient
+    from openfga_sdk.configuration import RetryParams
+    async def main():
+        configuration = openfga_sdk.ClientConfiguration(
+            api_url = os.environ.get('FGA_API_URL'), # required, e.g. https://api.fga.example
+            store_id = os.environ.get('FGA_STORE_ID'), # optional, not needed for CreateStore and ListStores, required before calling for all other methods
+            authorization_model_id = os.environ.get('FGA_MODEL_ID'), # Optional, can be overridden per request
+            retry_params = RetryParams(
+                max_retry = 5, # retry up to 5 times; defaults to 3, can be at most 15
+                min_wait_in_ms = 250, # minimum wait time for the exponential backoff; defaults to 100
+            ),
+        )
+        async with OpenFgaClient(configuration) as fga_client:
+            api_response = await fga_client.read_authorization_models() # call requests
+    asyncio.run(main())
+    ```
+  </Tab>
+
+  <Tab title="Java">
+    ```java
+    import dev.openfga.sdk.api.client.OpenFgaClient;
+    import dev.openfga.sdk.api.configuration.ClientConfiguration;
+    import java.time.Duration;
+    public class Example {
+        public static void main(String[] args) throws Exception {
+            var config = new ClientConfiguration()
+                    .apiUrl(System.getenv("FGA_API_URL")) // If not specified, will default to "http://localhost:8080"
+                    .storeId(System.getenv("FGA_STORE_ID")) // Not required when calling createStore() or listStores()
+                    .authorizationModelId(System.getenv("FGA_MODEL_ID")) // Optional, can be overridden per request
+                    .maxRetries(5) // retry up to 5 times; defaults to 3, can be at most 15
+                    .minimumRetryDelay(Duration.ofMillis(250)); // minimum wait time for the exponential backoff; defaults to 100 milliseconds
+            var fgaClient = new OpenFgaClient(config);
+        }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The [CLI](/getting-started/cli) retries requests in the same way, but up to 15 times, with a minimum wait time of 500 milliseconds. You can't change these values.
+
+### Rate limiting requests to OpenFGA
+
+If you run OpenFGA behind an API gateway or a reverse proxy that rate limits requests, respond to a request over the limit with a `429 Too Many Requests` status and a `Retry-After` header. The SDKs then wait for the delay that the header sets before they retry, instead of retrying sooner and adding to the load. For example, this response asks clients to wait 30 seconds:
+
+```text
+HTTP/1.1 429 Too Many Requests
+Retry-After: 30
+```
+
+Every SDK waits for the full delay if it is between 1 second and 120 seconds. The SDKs schedule retries based on `Retry-After`, so send it even if your gateway also returns other rate limit headers, such as `X-RateLimit-Remaining`.
