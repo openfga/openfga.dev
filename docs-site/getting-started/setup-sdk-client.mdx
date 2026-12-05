@@ -410,6 +410,8 @@ By default, the SDKs retry a request up to 3 times. Before each retry, they wait
 
 The `Retry-After` header can contain a number of seconds, such as `Retry-After: 30`, or an HTTP date. The SDKs ignore a value that they can't parse, that is in the past, or that is more than 30 minutes away, and use the exponential backoff instead. The .NET SDK waits at most 120 seconds, even if `Retry-After` sets a longer delay.
 
+When a response has no valid `Retry-After` header, the Go SDK checks the `X-RateLimit-Reset` header, and then the `X-Rate-Limit-Reset` header, before it falls back to the exponential backoff. It reads them in the same way as `Retry-After`, so they need to contain a number of seconds to wait or an HTTP date, not a Unix timestamp.
+
 If the request still fails after the last retry, the SDK fails with the error from the last attempt.
 
 <Note>
@@ -534,4 +536,4 @@ HTTP/1.1 429 Too Many Requests
 Retry-After: 30
 ```
 
-Every SDK waits for the full delay if it is between 1 second and 120 seconds. The SDKs schedule retries based on `Retry-After`, so send it even if your gateway also returns other rate limit headers, such as `X-RateLimit-Remaining`.
+Every SDK waits for the full delay if it is between 1 second and 120 seconds. Only the Go SDK reads `X-RateLimit-Reset`, so send `Retry-After` even if your gateway also returns other rate limit headers.
