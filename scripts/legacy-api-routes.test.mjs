@@ -150,7 +150,13 @@ test('all 13 upstream summary renames retain native links, old website paths, an
   const current = new Map(Object.values(routes).flatMap(Object.entries).map(([id, route]) =>
     [id, renamed[id] ? `${route.slice(0, route.lastIndexOf('/') + 1)}${renamed[id]}` : route]));
   const options = { config, pages: new Map(), apiRoutes: new Set(current.values()) };
-  assert.equal(config.redirects.filter(({ source }) => source.startsWith('/api/service/')).length, 13);
+  // 13 upstream summary renames plus the /list-objects shorthand that readers still request.
+  assert.equal(config.redirects.filter(({ source }) => source.startsWith('/api/service/')).length, 14);
+  assert.deepEqual(config.redirects.filter(({ source }) => source === '/api/service/relationship-queries/list-objects'), [{
+    source: '/api/service/relationship-queries/list-objects',
+    destination: '/api/service/relationship-queries/list-objects-a-user-is-related-to',
+    permanent: true,
+  }]);
   for (const [tag, entries] of Object.entries(routes)) {
     for (const [id, oldRoute] of Object.entries(entries)) {
       const destination = current.get(id);
