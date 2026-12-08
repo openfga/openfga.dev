@@ -430,6 +430,11 @@
       "permanent": true
     },
     {
+      "source": "/api/service/relationship-queries/list-objects",
+      "destination": "/api/service/relationship-queries/list-objects-a-user-is-related-to",
+      "permanent": true
+    },
+    {
       "source": "/modeling",
       "destination": "/modeling/overview",
       "permanent": false
@@ -488,6 +493,31 @@
       "source": "/use-cases",
       "destination": "/use-cases/overview",
       "permanent": false
+    },
+    {
+      "source": "/authorization-and-openfga",
+      "destination": "/authorization-concepts",
+      "permanent": true
+    },
+    {
+      "source": "/best-practices/modeling",
+      "destination": "/best-practices/modeling-design-principles",
+      "permanent": true
+    },
+    {
+      "source": "/interacting/transactional-writes",
+      "destination": "/getting-started/update-tuples",
+      "permanent": true
+    },
+    {
+      "source": "/intro",
+      "destination": "/fga",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/overview",
+      "destination": "/getting-started",
+      "permanent": true
     }
   ],
   "search": {
