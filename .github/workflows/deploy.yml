@@ -11,6 +11,9 @@ on:
     branches:
       - docs-next
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: Deploy to GitHub Pages

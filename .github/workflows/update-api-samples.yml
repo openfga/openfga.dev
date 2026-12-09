@@ -10,6 +10,9 @@ concurrency:
   group: update-openfga-api-samples
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   update-api-samples:
     name: Update OpenFGA API Samples
