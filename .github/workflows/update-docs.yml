@@ -11,6 +11,9 @@ concurrency:
   group: update-openfga-documentation
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   update-docs:
     name: Update OpenFGA Documentation
