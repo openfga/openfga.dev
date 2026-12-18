@@ -254,8 +254,10 @@ For example, you might want to remove `user:anne` as a `writer` of `document:Z` 
 
 This approach ensures that both operations succeed or fail together, maintaining transactional data consistency.
 
+The deletes in a request are applied before the writes. That means a tuple can appear once in the deletes and once in the writes of the same request, which replaces it in a single transaction. This is useful to change a tuple's condition, for example to extend a time-bound grant, without a gap where the tuple doesn't exist.
+
 <Note>
-  When using the Write API, you cannot include the same tuple (same user, relation, and object) in the writes or deletes arrays within a single request. The API will return an error with code `cannot_allow_duplicate_tuples_in_one_request` if detected.
+  When using the Write API, you cannot include the same tuple (same user, relation, and object) more than once in the writes array, or more than once in the deletes array, within a single request. The API will return an error with code `cannot_allow_duplicate_tuples_in_one_request` if detected.
 </Note>
 
 ### 05. Ignoring duplicate or missing tuples
