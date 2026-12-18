@@ -276,6 +276,10 @@ To check if Becky still has access to the document, we'll issue another check re
 
 The response is `true`, indicating our model change did not inadvertently deny access for users who have access but are not blocked.
 
+<Note>
+  Blocking an individual user (`user:carl`) does **not** affect a `Check` request whose `user` is the userset itself. The userset `team:product#member` is not blocked, so a `Check` for `team:product#member` as `editor` on `document:planning` still returns `true`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
+
 <Warning>
 When creating tuples for OpenFGA make sure to use unique ids for each object and user within your application domain. We are using first names and human-readable identifiers to make this task easier to read.
 </Warning>

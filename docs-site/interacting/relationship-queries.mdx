@@ -119,6 +119,10 @@ Check is designed to answer the question "Does user:X have relationship Y with o
 - "What are the objects that userX has relationship Y with?"
 - "Why does user:X have relationship Y with object:Z?"
 
+<Note>
+  You can also pass a userset (for example, `team:product#member`) as the `user` in a Check request. When you do, OpenFGA checks whether **that userset itself** has the relationship with the object — it does **not** expand and verify every individual member of the userset (for example, an individual member being excluded via `but not` does not make a Check for `team:product#member` return `false`). See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request) for details.
+</Note>
+
 ## Batch Check
 
 <h3 id="what-is-it-for-1">What is it for?</h3>
@@ -1198,6 +1202,10 @@ ListObjects will return the results found within the time allotted (`listObjects
 
 If the number of objects of that type is high, you should set a high value for `listObjectsDeadline`. If the number of objects of that type the user could have access to is high, you should set a high value for `listObjectsMaxResults`.
 
+<Note>
+  You can also pass a userset (for example, `team:product#member`) as the `user` in a ListObjects request. Consistent with `Check`, OpenFGA evaluates it as a literal subject and returns the objects that the userset itself is related to, without checking whether individual members are excluded via `but not`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
+
 ## ListUsers
 
 <h3 id="what-is-it-for-5">What is it for?</h3>
@@ -1230,6 +1238,10 @@ ListUsers will return the results found within the time allotted (`listUsersDead
 - If you set `listUsersMaxResults` to `10`, the server will return, at most, 10 objects.
 
 If the number of users matching that filter is high, you should set a high value for `listUsersDeadline`. If the number of users matching that filter that could have that relation with the object is high, you should set a high value for `listUsersMaxResults`.
+
+<Note>
+  When `user_filters` targets a userset (by specifying both `type` and `relation`, such as `group#member`), ListUsers evaluates `and` and `but not` over the **usersets themselves** — consistent with `Check`. Blocking an individual member does not exclude the userset from the response, and an unreachable `and` branch or `but not` base yields no usersets. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
 
 ## Summary
 

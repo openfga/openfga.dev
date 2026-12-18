@@ -200,6 +200,10 @@ The result's `allowed` field will be:
 
 If the relation is *not defined* in your model, the API will return a `400 Bad Request` instead of `false`.
 
+<Note>
+  You can also pass a userset (for example, `team:product#member`) as the `user` parameter. In that case, OpenFGA checks whether the userset itself has the relation, without expanding its individual members. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
+
 ### 03. Calling Batch Check API
 
 If you want to check multiple user-object-relationship combinations in a single request, you can use the [Batch Check](/api/service/relationship-queries/check-multiple-authorizations-in-a-single-request) API endpoint. Batching authorization checks together in a single request significantly reduces overall network latency.

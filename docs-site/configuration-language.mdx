@@ -693,6 +693,10 @@ In the [type definition](/concepts#what-is-a-type-definition) snippet above, `us
 
 For more examples, see [Modeling with Multiple Restrictions](/modeling/multiple-restrictions).
 
+<Note>
+  When calling `Check` with a userset as `user` (for example, `team:product#member`), any branch in an intersection whose allowed types cannot reach that userset evaluates to `false`, causing the entire intersection to return `false`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
+
 ### The Exclusion Operator
 
 The **exclusion operator** (`but not` in the DSL, `difference` in the JSON syntax) indicates that a [relationship](/concepts#what-is-a-relationship) exists if the [user](/concepts#what-is-a-user) is in the base userset but not in the excluded userset. This operator is particularly useful when modeling exclusion or block lists.
@@ -769,6 +773,10 @@ For more information, see [Modeling: Blocklists](/modeling/blocklists).
   * `anne` is **not** assigned direct relationship as viewer to document:new-roadmap: **no relationship tuple of** `{"user": "user:anne", "relation": "viewer", "object": "document:new-roadmap"}`
   * `anne` is blocked on the document:new-roadmap `{"user": "user:anne", "relation": "blocked", "object": "document:new-roadmap"}`
 </Info>
+
+<Note>
+  When calling `Check` with a userset as `user` (for example, `team:product#member`), `but not` evaluates whether the **userset itself** is in the base and not in the excluded relation — it does not check whether individual members of the userset are excluded. If the base branch cannot reach the userset's type, the base evaluates to `false` and the exclusion returns `false`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
 
 ### Grouping and nesting operators
 
