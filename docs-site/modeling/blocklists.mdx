@@ -73,24 +73,16 @@ The current state of the system is represented by the following relationship tup
 2. Becky is a member of the product team
 3. Carl is a member of the product team
 
-```json
-[
-  {
-    "user": "team:product#member",
-    "relation": "editor",
-    "object": "document:planning"
-  },
-  {
-    "user": "user:becky",
-    "relation": "member",
-    "object": "team:product"
-  },
-  {
-    "user": "user:carl",
-    "relation": "member",
-    "object": "team:product"
-  }
-]
+```yaml
+- user: team:product#member
+  relation: editor
+  object: document:planning
+- user: user:becky
+  relation: member
+  object: team:product
+- user: user:carl
+  relation: member
+  object: team:product
 ```
 
 ---

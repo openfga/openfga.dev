@@ -64,19 +64,13 @@ Now let us assume that the store has the following tuples:
 1. Userset "Members of the xyz org" can read the budget document
 2. Anne is part of the userset "Members of the xyz org"
 
-```json
-[
-  {
-    "user": "org:xyz#member",
-    "relation": "reader",
-    "object": "document:budget"
-  },
-  {
-    "user": "user:anne",
-    "relation": "member",
-    "object": "org:xyz"
-  }
-]
+```yaml
+- user: org:xyz#member
+  relation: reader
+  object: document:budget
+- user: user:anne
+  relation: member
+  object: org:xyz
 ```
 
 If we call the [check API](/concepts#what-is-a-check-request) to see if user `anne` has a `reader` relationship with `document:budget`, OpenFGA will check whether `anne` is part of the userset that does have a `reader` relationship. Because she is part of that userset, the request will return true:

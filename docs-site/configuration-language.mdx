@@ -287,36 +287,29 @@ In the type definition snippet above, `anne` is a `member` of `team:product` if 
 
 * Anne is directly related to the product team as a member
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "member",
-    "object": "team:product"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: member
+    object: team:product
   ```
 * Everyone (`*`) is directly related to the product team as a member
 
-  ```json
-  [{
-    "user": "user:*",
-    "relation": "member",
-    "object": "team:product"
-  }]
+  ```yaml
+  - user: user:*
+    relation: member
+    object: team:product
   ```
 * Members of the contoso team are members of the product team
 
   Anne is a member of the contoso team
 
-  ```json
-  [{
-    "user": "team:contoso#member",
-    "relation": "member",
-    "object": "team:product"
-  }, {
-    "user": "user:anne",
-    "relation": "member",
-    "object": "team:contoso"
-  }]
+  ```yaml
+  - user: team:contoso#member
+    relation: member
+    object: team:product
+  - user: user:anne
+    relation: member
+    object: team:contoso
   ```
 
 For more examples, see [Modeling Building Blocks: Direct Relationships](/modeling/building-blocks/direct-relationships).
@@ -372,24 +365,20 @@ In the type definition snippet above, `anne` is a `viewer` of `document:new-road
 
   Anne is an editor of the new-roadmap document
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "editor",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: editor
+    object: document:new-roadmap
   ```
 
 * *anne* is a *viewer* of *document:new-roadmap*
 
   Anne is a viewer of the new-roadmap document
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "viewer",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: viewer
+    object: document:new-roadmap
   ```
 
 `anne` has a `can_rename` relationship with `document:new-roadmap` only if `anne` has an `editor` relationship with the document:
@@ -398,12 +387,10 @@ In the type definition snippet above, `anne` is a `viewer` of `document:new-road
 
   Anne is an editor of thew new-roadmap document
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "editor",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: editor
+    object: document:new-roadmap
   ```
 
 For more examples, see [Modeling Building Blocks: Concentric Relationships](/modeling/building-blocks/concentric-relationships), [Modeling: Roles and Permissions](/modeling/roles-and-permissions) and [Advanced Modeling: Google Drive](/modeling/advanced/gdrive).
@@ -522,27 +509,22 @@ In the authorization model above, `user:anne` is a `viewer` of `document:new-roa
   1. planning folder is the parent folder of the new-roadmap document
   2. anne is a viewer of the planning folder
 
-  ```json
-  [{
-    "user": "folder:planning",
-    "relation": "parent_folder",
-    "object": "document:new-roadmap"
-  }, {
-    "user": "user:anne",
-    "relation": "viewer",
-    "object": "folder:planning"
-  }]
+  ```yaml
+  - user: folder:planning
+    relation: parent_folder
+    object: document:new-roadmap
+  - user: user:anne
+    relation: viewer
+    object: folder:planning
   ```
 * Anne is a viewer of the new-roadmap document (direct relationship)
 
   anne is a viewer of the new-roadmap document
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "viewer",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: viewer
+    object: document:new-roadmap
   ```
 
 Referencing relations on related objects defines transitive implied relationship. If User A is related to Object B as a viewer, and Object B is related to Object C as parent, then User A is related to Object C as viewer. This can indicate that viewers of a folders are viewers of all documents in that folder.
@@ -592,20 +574,16 @@ The **union operator** (`or` in the DSL, `union` in the JSON syntax) indicates t
 In the [type definition](/concepts#what-is-a-type-definition) snippet above, `user:anne` is a `viewer` of `document:new-roadmap` if any of the following conditions are satisfied:
 
 * there exists a [direct relationship](/concepts#what-are-direct-and-implied-relationships) with *anne* as *editor* of *document:new-roadmap*
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "editor",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: editor
+    object: document:new-roadmap
   ```
 * *anne* is a *viewer* of *document:new-roadmap*
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "viewer",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: viewer
+    object: document:new-roadmap
   ```
 
 <Info>
@@ -660,21 +638,17 @@ The **intersection operator** (`and` in the DSL, `intersection` in the JSON synt
 In the [type definition](/concepts#what-is-a-type-definition) snippet above, `user:anne` is a `viewer` of `document:new-roadmap` if all of the following conditions are satisfied:
 
 * *anne* is an *editor* of *document:new-roadmap*
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "editor",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: editor
+    object: document:new-roadmap
   ```
   AND
 * *anne* is an *authorized\_user* of *document:new-roadmap*:
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "authorized_user",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: authorized_user
+    object: document:new-roadmap
   ```
 
 <Info>
@@ -735,24 +709,20 @@ In the type definition snippet above, `user:anne` is a `viewer` of `document:new
 
 * `anne` has a direct relationship as `viewer` to `document:new-roadmap`
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "viewer",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: viewer
+    object: document:new-roadmap
   ```
 
   AND
 
 * `anne` is not blocked from `document:new-roadmap` (i.e., the following relationship tuple must not exist):
 
-  ```json
-  [{
-    "user": "user:anne",
-    "relation": "blocked",
-    "object": "document:new-roadmap"
-  }]
+  ```yaml
+  - user: user:anne
+    relation: blocked
+    object: document:new-roadmap
   ```
 
 For more information, see [Modeling: Blocklists](/modeling/blocklists).
