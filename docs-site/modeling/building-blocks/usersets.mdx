@@ -81,13 +81,13 @@ Now let us assume that the store has the following tuples:
 
 If we call the [check API](/concepts#what-is-a-check-request) to see if user `anne` has a `reader` relationship with `document:budget`, OpenFGA will check whether `anne` is part of the userset that does have a `reader` relationship. Because she is part of that userset, the request will return true:
 
-<CheckRequestViewer user={'user:anne'} relation={'reader'} object={'document:budget'} allowed={true} />
+<CheckRequestViewer user={'user:anne'} relation={'reader'} object={'document:budget'} allowed={true} skipSetup={true} />
 
 ### Passing a userset as the user in a Check request
 
 You can also pass a userset itself (for example, `org:xyz#member`) as the `user` in a [check](/concepts#what-is-a-check-request) request:
 
-<CheckRequestViewer user={'org:xyz#member'} relation={'reader'} object={'document:budget'} allowed={true} />
+<CheckRequestViewer user={'org:xyz#member'} relation={'reader'} object={'document:budget'} allowed={true} skipSetup={true} />
 
 When `user` is a userset, OpenFGA evaluates it as a **literal subject** in the relationship graph rather than expanding and checking every individual member of that userset. Specifically, `check(org:xyz#member, reader, document:budget)` asks *"is the userset `org:xyz#member` itself related to `document:budget` as `reader`?"* — **not** *"does every individual member of `org:xyz` have `reader` access?"*.
 
