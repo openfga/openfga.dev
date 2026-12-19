@@ -16,13 +16,10 @@ In this guide you will learn the uses of and limitations for the Check, Read, Ex
 
 In order to understand this guide correctly you must be familiar with some [OpenFGA Concepts](/concepts) and know how to develop the things that we will list below.
 
-Assume that you have the following [authorization model](/concepts#what-is-an-authorization-model).<br />
-You have a [type](/concepts#what-is-a-type) called `document` that can have a `reader`
-and `writer`. All writers are readers. `bob` has a `writer` relationship with `document:planning`.
-
-<Accordion title="Example authorization model">
+Assume that you have the following [authorization model](/concepts#what-is-an-authorization-model). You have a [type](/concepts#what-is-a-type) called `document` that can have a `reader` and `writer`. All writers are readers. `bob` has a `writer` relationship with `document:planning`.
 
 <AuthzModelSnippetViewer
+  syntaxesToShow={['dsl']}
   configuration={{
     schema_version: '1.1',
     type_definitions: [
@@ -62,18 +59,12 @@ and `writer`. All writers are readers. `bob` has a `writer` relationship with `d
   }}
 />
 
-</Accordion>
-
 Bob has writer relationship with planning document
 
-```json
-[
-  {
-    "user": "user:bob",
-    "relation": "writer",
-    "object": "document:planning"
-  }
-]
+```yaml
+- user: user:bob
+  relation: writer
+  object: document:planning
 ```
 
 <hr />
@@ -104,7 +95,7 @@ Check can be called if you need to establish whether a particular user has a spe
 
 For example, you can call check to determine whether `bob` has a `reader` relationship with `document:planning`.
 
-<CheckRequestViewer user={'user:bob'} relation={'reader'} object={'document:planning'} allowed={true} />
+<CheckRequestViewer user={'user:bob'} relation={'reader'} object={'document:planning'} allowed={true} skipSetup={true} />
 
 The OpenFGA API will return `true` because there is an implied relationship as
 
@@ -118,6 +109,10 @@ Check is designed to answer the question "Does user:X have relationship Y with o
 - "Who has relationship Y with object:Z?"
 - "What are the objects that userX has relationship Y with?"
 - "Why does user:X have relationship Y with object:Z?"
+
+<Note>
+  You can also pass a userset (for example, `team:product#member`) as the `user` in a Check request. When you do, OpenFGA checks whether **that userset itself** has the relationship with the object — it does **not** expand and verify every individual member of the userset (for example, an individual member being excluded via `but not` does not make a Check for `team:product#member` return `false`). See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request) for details.
+</Note>
 
 ## Batch Check
 
@@ -1182,6 +1177,7 @@ Use the ListObjects API to get what objects a user can see based on the relation
   user="user:bob"
   contextualTuples={[{ object: 'document:otherdoc', relation: 'reader', user: 'user:bob' }]}
   expectedResults={['document:otherdoc', 'document:planning']}
+  skipSetup={true}
 />
 
 There's two variations of the List Objects API.
@@ -1197,6 +1193,10 @@ ListObjects will return the results found within the time allotted (`listObjects
 - If you set `listObjectsMaxResults` to `10`, the server will return, at most, 10 objects.
 
 If the number of objects of that type is high, you should set a high value for `listObjectsDeadline`. If the number of objects of that type the user could have access to is high, you should set a high value for `listObjectsMaxResults`.
+
+<Note>
+  You can also pass a userset (for example, `team:product#member`) as the `user` in a ListObjects request. Consistent with `Check`, OpenFGA evaluates it as a literal subject and returns the objects that the userset itself is related to, without checking whether individual members are excluded via `but not`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
 
 ## ListUsers
 
@@ -1220,6 +1220,7 @@ Use the ListUsers API to get which users have a relation to a specific object.
       { object: { type: "user", id: "beth" } }
     ]
   }}
+  skipSetup={true}
 />
 
 <h3 id="caveats-1">Caveats</h3>
@@ -1230,6 +1231,10 @@ ListUsers will return the results found within the time allotted (`listUsersDead
 - If you set `listUsersMaxResults` to `10`, the server will return, at most, 10 objects.
 
 If the number of users matching that filter is high, you should set a high value for `listUsersDeadline`. If the number of users matching that filter that could have that relation with the object is high, you should set a high value for `listUsersMaxResults`.
+
+<Note>
+  When `user_filters` targets a userset (by specifying both `type` and `relation`, such as `group#member`), ListUsers evaluates `and` and `but not` over the **usersets themselves** — consistent with `Check`. Blocking an individual member does not exclude the userset from the response, and an unreachable `and` branch or `but not` base yields no usersets. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
 
 ## Summary
 

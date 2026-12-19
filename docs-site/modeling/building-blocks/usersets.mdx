@@ -5,6 +5,7 @@ description: Modeling with userset
 
 import { AuthzModelSnippetViewer } from '/snippets/AuthzModelSnippetViewer.jsx'
 import { CheckRequestViewer } from '/snippets/CheckRequestViewer.jsx'
+import { OpenFGACodeBlock } from '/snippets/OpenFGACodeBlock.jsx'
 
 ## What is a userset?
 
@@ -63,24 +64,52 @@ Now let us assume that the store has the following tuples:
 1. Userset "Members of the xyz org" can read the budget document
 2. Anne is part of the userset "Members of the xyz org"
 
-```json
-[
-  {
-    "user": "org:xyz#member",
-    "relation": "reader",
-    "object": "document:budget"
-  },
-  {
-    "user": "user:anne",
-    "relation": "member",
-    "object": "org:xyz"
-  }
-]
+```yaml
+- user: org:xyz#member
+  relation: reader
+  object: document:budget
+- user: user:anne
+  relation: member
+  object: org:xyz
 ```
 
 If we call the [check API](/concepts#what-is-a-check-request) to see if user `anne` has a `reader` relationship with `document:budget`, OpenFGA will check whether `anne` is part of the userset that does have a `reader` relationship. Because she is part of that userset, the request will return true:
 
-<CheckRequestViewer user={'user:anne'} relation={'reader'} object={'document:budget'} allowed={true} />
+<CheckRequestViewer user={'user:anne'} relation={'reader'} object={'document:budget'} allowed={true} skipSetup={true} />
+
+### Passing a userset as the user in a Check request
+
+You can also pass a userset itself (for example, `org:xyz#member`) as the `user` in a [check](/concepts#what-is-a-check-request) request:
+
+<CheckRequestViewer user={'org:xyz#member'} relation={'reader'} object={'document:budget'} allowed={true} skipSetup={true} />
+
+When `user` is a userset, OpenFGA evaluates it as a **literal subject** in the relationship graph rather than expanding and checking every individual member of that userset. Specifically, `check(org:xyz#member, reader, document:budget)` asks *"is the userset `org:xyz#member` itself related to `document:budget` as `reader`?"* — **not** *"does every individual member of `org:xyz` have `reader` access?"*.
+
+This has two important implications when a relation uses set operators (`and`, `but not`):
+
+1. **Unreachable types evaluate to `false` (empty set).**
+   If a branch in a relation definition cannot hold or reach the requested userset's type, that branch evaluates to `false`:
+   - **Intersection (`and`):** Given `define reader: [user] and editor` (where `editor: [org#member]`), checking `org:xyz#member` as `reader` on `document:budget` returns `false`, because `[user]` cannot hold `org:xyz#member`.
+   - **Exclusion (`but not`) with an unreachable base:** Given `define reader: [user] but not blocked` (where `blocked: [org#member]`), checking `org:xyz#member` as `reader` on `document:budget` returns `false`, even if `org:xyz#member` is not in `blocked`.
+
+2. **Exclusions (`but not`) check whether the userset itself is excluded, not its individual members.**
+
+Using the `org` and `document` types from the model above, extend `document` with a blocked relation:
+
+<OpenFGACodeBlock code={`type document
+\x20 relations
+\x20   define blocked: [user, org#member]
+\x20   define reader: [user, org#member] but not blocked`} />
+
+With the tuples `(org:xyz#member, reader, document:budget)`, `(user:anne, member, org:xyz)` and `(user:anne, blocked, document:budget)`:
+- `check(user:anne, reader, document:budget)` returns **`false`** (Anne is individually blocked).
+- `check(org:xyz#member, reader, document:budget)` returns **`true`**, because `org:xyz#member` is in the base and is not itself in `blocked`. It would return `false` only if `org:xyz#member` itself (or, when `org#member` allows nested usersets such as `[user, org#member]`, a parent userset containing it) were in `blocked`, or if it were not in the base.
+
+To enforce per-user exclusions, always perform the `Check` for the specific individual user (for example, `user:anne`).
+
+`ListObjects` and `ListUsers` follow the same literal-userset semantics and remain consistent with `Check`:
+- Calling `ListObjects` with a userset as `user` returns the objects that the userset itself is related to (without checking whether individual members are excluded).
+- Calling `ListUsers` with a userset filter (`type` and `relation`) evaluates `and` and `but not` over the usersets themselves — excluding an individual member does not remove the userset from the `ListUsers` result, and an unreachable `and` branch or `but not` base yields no usersets.
 
 ## How do expand requests work with usersets?
 
@@ -172,7 +201,7 @@ When executing the Check API of the form `check(user, relation, object)`, OpenFG
 
 1. In the authorization model, look up `type` and its `relation`. Start building a tree where the root node will be the definition of that `relation`, which can be a union, exclusion, or intersection of usersets, or it can be direct users.
 1. Expand all the usersets involved into new nodes in the tree. This means recursively finding all the users that are members of the usersets. If there are direct relationships with users, create leaf nodes.
-1. Check whether `user` is a leaf node in the tree. If the API finds one match, it will return immediately and will not expand the remaining nodes.
+1. Check whether `user` matches a node in the tree. If `user` is itself a userset (such as `org:xyz#member`), OpenFGA matches that userset node directly without expanding its individual members. A match satisfies only that branch of the tree; the API returns early and skips remaining nodes only once enclosing operators (such as `and` or `but not`) determine the final result.
 
 ![Image showing the path OpenFGA traverses to find if a user is in the userset related to an object](./assets/usersets-check-tree.png)
 
