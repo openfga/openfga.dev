@@ -207,7 +207,7 @@ When executing the Check API of the form `check(user, relation, object)`, OpenFG
 
 1. In the authorization model, look up `type` and its `relation`. Start building a tree where the root node will be the definition of that `relation`, which can be a union, exclusion, or intersection of usersets, or it can be direct users.
 1. Expand all the usersets involved into new nodes in the tree. This means recursively finding all the users that are members of the usersets. If there are direct relationships with users, create leaf nodes.
-1. Check whether `user` matches a node in the tree. If `user` is itself a userset (such as `org:xyz#member`), OpenFGA matches that userset node directly without expanding its individual members. If the API finds one match, it will return immediately and will not expand the remaining nodes.
+1. Check whether `user` matches a node in the tree. If `user` is itself a userset (such as `org:xyz#member`), OpenFGA matches that userset node directly without expanding its individual members. A match satisfies only that branch of the tree; the API returns early and skips remaining nodes only once enclosing operators (such as `and` or `but not`) determine the final result.
 
 ![Image showing the path OpenFGA traverses to find if a user is in the userset related to an object](./assets/usersets-check-tree.png)
 
