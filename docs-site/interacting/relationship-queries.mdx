@@ -16,13 +16,10 @@ In this guide you will learn the uses of and limitations for the Check, Read, Ex
 
 In order to understand this guide correctly you must be familiar with some [OpenFGA Concepts](/concepts) and know how to develop the things that we will list below.
 
-Assume that you have the following [authorization model](/concepts#what-is-an-authorization-model).<br />
-You have a [type](/concepts#what-is-a-type) called `document` that can have a `reader`
-and `writer`. All writers are readers. `bob` has a `writer` relationship with `document:planning`.
-
-<Accordion title="Example authorization model">
+Assume that you have the following [authorization model](/concepts#what-is-an-authorization-model). You have a [type](/concepts#what-is-a-type) called `document` that can have a `reader` and `writer`. All writers are readers. `bob` has a `writer` relationship with `document:planning`.
 
 <AuthzModelSnippetViewer
+  syntaxesToShow={['dsl']}
   configuration={{
     schema_version: '1.1',
     type_definitions: [
@@ -61,8 +58,6 @@ and `writer`. All writers are readers. `bob` has a `writer` relationship with `d
     ],
   }}
 />
-
-</Accordion>
 
 Bob has writer relationship with planning document
 
@@ -104,7 +99,7 @@ Check can be called if you need to establish whether a particular user has a spe
 
 For example, you can call check to determine whether `bob` has a `reader` relationship with `document:planning`.
 
-<CheckRequestViewer user={'user:bob'} relation={'reader'} object={'document:planning'} allowed={true} />
+<CheckRequestViewer user={'user:bob'} relation={'reader'} object={'document:planning'} allowed={true} skipSetup={true} />
 
 The OpenFGA API will return `true` because there is an implied relationship as
 
@@ -1186,6 +1181,7 @@ Use the ListObjects API to get what objects a user can see based on the relation
   user="user:bob"
   contextualTuples={[{ object: 'document:otherdoc', relation: 'reader', user: 'user:bob' }]}
   expectedResults={['document:otherdoc', 'document:planning']}
+  skipSetup={true}
 />
 
 There's two variations of the List Objects API.
@@ -1228,6 +1224,7 @@ Use the ListUsers API to get which users have a relation to a specific object.
       { object: { type: "user", id: "beth" } }
     ]
   }}
+  skipSetup={true}
 />
 
 <h3 id="caveats-1">Caveats</h3>
