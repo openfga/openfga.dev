@@ -73,24 +73,16 @@ The current state of the system is represented by the following relationship tup
 2. Becky is a member of the product team
 3. Carl is a member of the product team
 
-```json
-[
-  {
-    "user": "team:product#member",
-    "relation": "editor",
-    "object": "document:planning"
-  },
-  {
-    "user": "user:becky",
-    "relation": "member",
-    "object": "team:product"
-  },
-  {
-    "user": "user:carl",
-    "relation": "member",
-    "object": "team:product"
-  }
-]
+```yaml
+- user: team:product#member
+  relation: editor
+  object: document:planning
+- user: user:becky
+  relation: member
+  object: team:product
+- user: user:carl
+  relation: member
+  object: team:product
 ```
 
 ---
@@ -118,9 +110,9 @@ With the above authorization model and relationship tuples, OpenFGA will correct
 
 We can verify that by issuing two check requests:
 
-<CheckRequestViewer user={'user:becky'} relation={'editor'} object={'document:planning'} allowed={true} />
+<CheckRequestViewer user={'user:becky'} relation={'editor'} object={'document:planning'} allowed={true} skipSetup={true} />
 
-<CheckRequestViewer user={'user:carl'} relation={'editor'} object={'document:planning'} allowed={true} />
+<CheckRequestViewer user={'user:carl'} relation={'editor'} object={'document:planning'} allowed={true} skipSetup={true} />
 
 We want to share a document with the product team and also have the ability to deny certain users access, even if they have the document shared with them already. We can verify this by blocking Carl (who we have seen already has edit access) from editing the document.
 
@@ -256,6 +248,7 @@ With our modified authorization model, we can indicate that Carl is blocked by a
       object: 'document:planning',
     },
   ]}
+  skipSetup={true}
 />
 
 #### b. Carl (now blocked) can no longer edit the document
@@ -264,7 +257,7 @@ We have modified the authorization model and added relationship tuples to indica
 
 To check if Carl still has access to the document, we can issue a check request with Carl as the user.
 
-<CheckRequestViewer user={'user:carl'} relation={'editor'} object={'document:planning'} allowed={false} />
+<CheckRequestViewer user={'user:carl'} relation={'editor'} object={'document:planning'} allowed={false} skipSetup={true} />
 
 The response is `false`, so our solution is working as expected.
 
@@ -272,9 +265,13 @@ The response is `false`, so our solution is working as expected.
 
 To check if Becky still has access to the document, we'll issue another check request with Becky as the user.
 
-<CheckRequestViewer user={'user:becky'} relation={'editor'} object={'document:planning'} allowed={true} />
+<CheckRequestViewer user={'user:becky'} relation={'editor'} object={'document:planning'} allowed={true} skipSetup={true} />
 
 The response is `true`, indicating our model change did not inadvertently deny access for users who have access but are not blocked.
+
+<Note>
+  Blocking an individual user (`user:carl`) does **not** affect a `Check` request whose `user` is the userset itself. The userset `team:product#member` is not blocked, so a `Check` for `team:product#member` as `editor` on `document:planning` still returns `true`. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
 
 <Warning>
 When creating tuples for OpenFGA make sure to use unique ids for each object and user within your application domain. We are using first names and human-readable identifiers to make this task easier to read.

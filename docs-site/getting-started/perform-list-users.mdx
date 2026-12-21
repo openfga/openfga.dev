@@ -264,6 +264,10 @@ Then calling the List Users API for `document:1` with relation `viewer` of type 
   allowedLanguages={['js-sdk', 'go-sdk', 'dotnet-sdk', 'python-sdk', 'java-sdk', 'cli', 'curl']}
 />
 
+<Note>
+  Consistent with `Check`, when `user_filters` targets a userset (such as `group#member`), set operators (`and`, `but not`) are evaluated over the **usersets themselves**, not their individual members. For example, if a relation uses `but not blocked` and only `user:will` is blocked, `group:engineering#member` is still returned; it is excluded only if `group:engineering#member` itself (or a parent userset containing it) is blocked. Similarly, if an `and` branch or a `but not` base cannot reach `group#member`, no usersets are returned. See [Passing a userset as the user in a Check request](/modeling/building-blocks/usersets#passing-a-userset-as-the-user-in-a-check-request).
+</Note>
+
 ## Type-bound public access
 
 The List Users API supports tuples expressing public access via the wildcard syntax (e.g. `user:*`). Wildcard tuples that satisfy the query criteria will be returned with the `wildcard` root object property that will specify the type. A typed-bound public access result indicates that the object has a public relation but it doesn't necessarily indicate that all users of that type have that relation, it is possible that exclusions via the `but not` syntax exists. The API will not expand wildcard results further to any ID'd user object. Further, specific users that have been granted access will be returned in addition to any public access for that user's type.
