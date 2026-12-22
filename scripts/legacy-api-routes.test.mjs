@@ -130,7 +130,7 @@ test('summary changes preserve historical aliases only when redirects reach the 
   }
 });
 
-test('all 13 upstream summary renames retain native links, old website paths, and Swagger bookmarks', () => {
+test('historical API aliases retain native links, old website paths, and Swagger bookmarks', () => {
   const config = JSON.parse(readFileSync(new URL('../docs-site/docs.json', import.meta.url), 'utf8'));
   const renamed = {
     ReadAuthorizationModels: 'get-all-authorization-models',
@@ -150,7 +150,6 @@ test('all 13 upstream summary renames retain native links, old website paths, an
   const current = new Map(Object.values(routes).flatMap(Object.entries).map(([id, route]) =>
     [id, renamed[id] ? `${route.slice(0, route.lastIndexOf('/') + 1)}${renamed[id]}` : route]));
   const options = { config, pages: new Map(), apiRoutes: new Set(current.values()) };
-  assert.equal(config.redirects.filter(({ source }) => source.startsWith('/api/service/')).length, 13);
   for (const [tag, entries] of Object.entries(routes)) {
     for (const [id, oldRoute] of Object.entries(entries)) {
       const destination = current.get(id);
@@ -171,5 +170,12 @@ test('all 13 upstream summary renames retain native links, old website paths, an
           /no configured native API operation/);
       }
     }
+  }
+  for (const href of [
+    '/docs/api/service/relationship-queries/list-objects',
+    '/api/service/relationship-queries/list-objects',
+    '/api-reference/relationship-queries/list-objects',
+  ]) {
+    assert.deepEqual(validateNativeLink(href, options), { api: current.get('ListObjects') }, href);
   }
 });

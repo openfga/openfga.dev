@@ -388,9 +388,9 @@ test('migrated model and DSL corpus matches independent Prism exactly', async ()
   assert.deepEqual(counts, {
     authorizationModels: 121,
     dslFences: 0,
-    openFgaCodeBlocks: 54,
+    openFgaCodeBlocks: 55,
   });
-  assert.equal(corpus.length, 175);
+  assert.equal(corpus.length, 176);
 
   const emittedTypes = new Set();
   for (const input of corpus) {
