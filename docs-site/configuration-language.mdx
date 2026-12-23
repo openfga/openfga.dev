@@ -385,7 +385,7 @@ In the type definition snippet above, `anne` is a `viewer` of `document:new-road
 
 * *anne* is an *editor* of *document:new-roadmap*
 
-  Anne is an editor of thew new-roadmap document
+  Anne is an editor of the new-roadmap document
 
   ```yaml
   - user: user:anne
@@ -527,7 +527,7 @@ In the authorization model above, `user:anne` is a `viewer` of `document:new-roa
     object: document:new-roadmap
   ```
 
-Referencing relations on related objects defines transitive implied relationship. If User A is related to Object B as a viewer, and Object B is related to Object C as parent, then User A is related to Object C as viewer. This can indicate that viewers of a folders are viewers of all documents in that folder.
+Referencing relations on related objects defines transitive implied relationship. If User A is related to Object B as a viewer, and Object B is related to Object C as parent, then User A is related to Object C as viewer. This can indicate that viewers of a folder are viewers of all documents in that folder.
 
 <Warning>
   OpenFGA does not allow the referenced relation (the word after `from`, also called the tupleset) to reference another relation and does not allow non-concrete types (type bound public access (`<object_type>:*`) or usersets (`<object_type>#<relation>`)) in its type restrictions; adding them throws a validation error when calling `WriteAuthorizationModel`.
