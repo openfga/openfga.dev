@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
-    "@eslint-react/eslint-plugin": "5.30.8",
+    "@eslint-react/eslint-plugin": "5.30.9",
     "@eslint/js": "10.0.1",
     "@mdx-js/mdx": "3.1.1",
     "@signalwire/docusaurus-plugin-llms-txt": "1.2.2",
@@ -91,15 +91,15 @@
     "@typescript/native": "npm:typescript@7.1.2",
     "docusaurus-plugin-module-alias": "0.0.2",
     "esbuild": "0.28.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "globals": "^17.15.0",
     "husky": "9.1.7",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "prismjs": "1.30.0",
-    "sax": "1.6.1",
+    "sax": "1.6.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.76.0"
   },
   "overrides": {
     "semver": "^7.8.6"
